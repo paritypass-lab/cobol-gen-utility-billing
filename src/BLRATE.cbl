@@ -1,0 +1,62 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BLRATE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT USAGE-FILE ASSIGN TO USAGEIN
+               ORGANIZATION SEQUENTIAL FILE STATUS IN-STATUS.
+           SELECT CHARGE-FILE ASSIGN TO CHARGES
+               ORGANIZATION SEQUENTIAL FILE STATUS OUT-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  USAGE-FILE.
+       01  USAGE-ROW.
+           05 ACCOUNT-ID              PIC X(4).
+           05 USAGE-KWH               PIC S9(4)
+                                      SIGN LEADING SEPARATE.
+       FD  CHARGE-FILE.
+           COPY BILLROW REPLACING ==:TAG:== BY ==OUT==.
+       WORKING-STORAGE SECTION.
+       78  RATE-PER-KWH               VALUE 0.015.
+       01  IN-STATUS                  PIC XX.
+       01  OUT-STATUS                 PIC XX.
+       01  EXACT-CHARGE               PIC S9(6)V999 COMP-3.
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN INPUT USAGE-FILE
+           PERFORM CHECK-INPUT
+           OPEN OUTPUT CHARGE-FILE
+           PERFORM CHECK-OUTPUT
+           PERFORM READ-USAGE
+           PERFORM UNTIL IN-STATUS = '10'
+               COMPUTE EXACT-CHARGE = USAGE-KWH * RATE-PER-KWH
+               MOVE ACCOUNT-ID TO OUT-ACCOUNT
+               COMPUTE OUT-ROUNDED ROUNDED = EXACT-CHARGE
+               MOVE EXACT-CHARGE TO OUT-TRUNCATED
+               WRITE OUT-ROW
+               PERFORM CHECK-OUTPUT
+               PERFORM READ-USAGE
+           END-PERFORM
+           CLOSE USAGE-FILE
+           PERFORM CHECK-INPUT
+           CLOSE CHARGE-FILE
+           PERFORM CHECK-OUTPUT
+           MOVE 0 TO RETURN-CODE
+           GOBACK.
+       READ-USAGE.
+           READ USAGE-FILE
+           IF IN-STATUS NOT = '10'
+               PERFORM CHECK-INPUT
+           END-IF.
+       CHECK-INPUT.
+           IF IN-STATUS NOT = '00'
+               DISPLAY 'USAGEIN FILE STATUS ' IN-STATUS UPON SYSERR
+               MOVE 8 TO RETURN-CODE
+               GOBACK
+           END-IF.
+       CHECK-OUTPUT.
+           IF OUT-STATUS NOT = '00'
+               DISPLAY 'CHARGES FILE STATUS ' OUT-STATUS UPON SYSERR
+               MOVE 8 TO RETURN-CODE
+               GOBACK
+           END-IF.
