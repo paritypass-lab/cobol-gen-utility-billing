@@ -1,8 +1,14 @@
 # Parity Pass evidence
 
 Generated with ParityPass revision `e62da4117947360f9ab5baf095c8d734df9a1460`
-and GnuCOBOL 3.1.2.0. From that ParityPass checkout with its environment
-activated, set `project` to the absolute path of this repository and run:
+and GnuCOBOL 3.1.2.0. See [Run 01](SUMMARY.md) for measured results and
+live SubQ usage, [analysis](analysis/) for the static and symbolic evidence,
+[the differential suite](differential-suite/) for replacement testing, and
+[specs](specs/) for the Snap-gated business rules.
+
+To regenerate the deterministic baseline locally, activate the environment
+in the ParityPass checkout, set `project` to the absolute path of this
+repository, and run:
 
 ```sh
 python -m replay.ledger "$project"/src/*.cbl --include "$project/copy" \
