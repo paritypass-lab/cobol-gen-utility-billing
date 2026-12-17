@@ -1,0 +1,6 @@
+{
+  "suite": "Parity Pass Differential Test Suite",
+  "passed": 8,
+  "failed": 0,
+  "scope": "Recorded results for the public suite: BLRATE and BLCLOSE tested independently."
+}
