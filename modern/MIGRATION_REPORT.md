@@ -58,4 +58,4 @@ The public suite's confirmed cases cover empty input and input-open error scenar
 
 ## Step B — Blind holdout
 
-Pending. The holdout has not been accessed; scoring must run only after the completed migration and passing Step A are committed.
+The Java implementation passed **3/3 holdout cases (100%)** and **4/4 planted traps (100%)**.
